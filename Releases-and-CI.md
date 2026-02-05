@@ -44,6 +44,43 @@ Add these to your GitHub repository (Settings → Secrets → Actions):
 3. Export as .p12 with a password
 4. Encode for GitHub: `base64 -i certificate.p12 | pbcopy`
 
+### Manual Signing & Notarization
+
+If you need to sign and notarize manually (without CI):
+
+```bash
+# Sign the app bundle with hardened runtime
+codesign --force --deep \
+    --sign "Developer ID Application: Your Name (TEAMID)" \
+    --options runtime \
+    --timestamp \
+    build/CedarLogic.app
+
+# Create DMG
+cd build && cpack -G DragNDrop && cd ..
+
+# Sign the DMG
+codesign --force \
+    --sign "Developer ID Application: Your Name (TEAMID)" \
+    --timestamp \
+    build/CedarLogic-*.dmg
+
+# Submit for notarization
+xcrun notarytool submit build/CedarLogic-*.dmg \
+    --apple-id "your@email.com" \
+    --team-id "TEAMID" \
+    --password "app-specific-password" \
+    --wait
+
+# Staple the notarization ticket
+xcrun stapler staple build/CedarLogic-*.dmg
+```
+
+**Important flags:**
+- `--options runtime` enables hardened runtime (required for notarization)
+- `--timestamp` adds a secure timestamp (required for notarization)
+- `--deep` signs nested code (frameworks, helpers)
+
 ## Auto-Updates
 
 CedarLogic supports automatic updates on macOS and Windows using [Sparkle](https://sparkle-project.org/) and [WinSparkle](https://winsparkle.org/).

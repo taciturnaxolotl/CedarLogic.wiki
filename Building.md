@@ -86,11 +86,42 @@ cpack -G DragNDrop
 
 This creates `CedarLogic-<version>-Darwin.dmg` in the build directory.
 
-### Code Signing
+### Code Signing (Optional)
 
-For distribution, macOS apps must be signed and notarized. This is handled automatically by the CI pipeline—see [Releases and CI](Releases-and-CI) for details.
+For distribution outside the Mac App Store, you need an Apple Developer ID certificate. Official releases are signed automatically by CI—see [Releases and CI](Releases-and-CI) for details.
 
-For local development/testing without a Developer ID, you can use ad-hoc signing:
+**Manual signing for distribution:**
+
+```bash
+# Sign the app bundle with hardened runtime (required for notarization)
+codesign --force --deep \
+    --sign "Developer ID Application: Your Name (TEAMID)" \
+    --options runtime \
+    --timestamp \
+    build/CedarLogic.app
+
+# Sign the DMG
+codesign --force \
+    --sign "Developer ID Application: Your Name (TEAMID)" \
+    --timestamp \
+    build/CedarLogic-*.dmg
+```
+
+For notarization (required for macOS 10.15+):
+
+```bash
+# Submit for notarization
+xcrun notarytool submit build/CedarLogic-*.dmg \
+    --apple-id "your@email.com" \
+    --team-id "TEAMID" \
+    --password "app-specific-password" \
+    --wait
+
+# Staple the notarization ticket
+xcrun stapler staple build/CedarLogic-*.dmg
+```
+
+**For local development/testing** without a Developer ID, use ad-hoc signing:
 
 ```bash
 codesign --deep --force --sign - build/CedarLogic.app
