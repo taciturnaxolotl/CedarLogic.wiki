@@ -96,22 +96,34 @@ The appcast is hosted on GitHub Pages at:
 
 ### Sparkle Keys Setup
 
-Sparkle uses EdDSA signatures to verify updates. Generate keys once:
+Sparkle uses EdDSA signatures to verify updates. Generate keys **once** and store them securely:
 
 ```bash
-# Run the helper script
-./scripts/generate-sparkle-keys.sh
+# Download Sparkle tools
+SPARKLE_VERSION="2.6.4"
+mkdir -p ~/.sparkle-tools
+cd ~/.sparkle-tools
+curl -L "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz" | tar -xJ
 
-# Export your private key
-~/.sparkle-tools/bin/generate_keys -p
+# Generate keys (outputs public and private keys)
+./bin/generate_keys
 ```
 
-Add to GitHub Secrets:
+Add both keys to GitHub Secrets (Settings → Secrets → Actions):
 
 | Secret | Description |
 |--------|-------------|
-| `SPARKLE_ED_PUBLIC_KEY` | Public key (also goes in Info.plist) |
-| `SPARKLE_ED_PRIVATE_KEY` | Private key for signing updates |
+| `SPARKLE_ED_PUBLIC_KEY` | Public key for verifying updates (passed to CMake, embedded in `Info.plist`) |
+| `SPARKLE_ED_PRIVATE_KEY` | Private key for signing release binaries (used by CI to sign DMG/EXE) |
+
+**How it works:**
+1. CI passes the public key to CMake: `-DSPARKLE_ED_PUBLIC_KEY="..."`
+2. CMake substitutes it into `res/macos/Info.plist.in` template
+3. The app bundle's `Info.plist` contains the key for verifying updates
+4. CI signs the macOS DMG with the private key using Sparkle's `sign_update` tool
+
+> [!NOTE]
+> Windows builds use WinSparkle, which doesn't support EdDSA signatures. Windows updates are served from the same appcast but without signature verification.
 
 ### GitHub Pages Setup
 
