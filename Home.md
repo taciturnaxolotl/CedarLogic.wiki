@@ -22,6 +22,7 @@ New to CedarLogic? Start with the [Introduction](Introduction) and work through 
 ## Development
 
 - **[Building](Building)** - Build from source on Windows, Linux, and macOS
+- **[WebAssembly Engine](WebAssembly)** - Use the simulation engine in the browser or Node.js
 - **[Contributing](Contributing)** - Guidelines for contributing
 - **[History](History)** - Project history and version notes
 

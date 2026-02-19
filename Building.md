@@ -161,6 +161,17 @@ The public key gets embedded in the app's `Info.plist` and tells the updater how
 > - Store the private key securely (you'll need it to sign every update)
 > - For CI/GitHub releases, add both keys to GitHub Secrets (see [Releases and CI](Releases-and-CI))
 
+## WebAssembly
+
+The simulation engine can be compiled to WebAssembly for use in the browser or Node.js. See the [WebAssembly Engine](WebAssembly) page for full documentation.
+
+```bash
+cd wasm
+./build.sh
+```
+
+This produces `cedarlogic.js` + `cedarlogic.wasm` in `wasm/dist/`, along with TypeScript definitions. Requires the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html).
+
 ## Developing Notes
 
 It is time-intensive to re-install CedarLogic each time you wish to test a code change. There is also an executable in the `build/<whatever build type you picked, like Release>`

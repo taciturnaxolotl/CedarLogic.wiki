@@ -2,6 +2,7 @@
 - [Home](Home)
 - [About](About)
 - [Building](Building)
+- [WebAssembly Engine](WebAssembly)
 - [Releases and CI](Releases-and-CI)
 - [Contributing](Contributing)
 - [History](History)
